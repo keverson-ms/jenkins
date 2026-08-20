@@ -1,0 +1,37 @@
+networks:
+  jenkins:
+
+volumes:
+  jenkins_home:
+  jenkins-certs:
+
+services:
+  docker:
+    image: docker:dind
+    privileged: true
+    networks:
+      - jenkins
+    environment:
+      - DOCKER_TLS_CERTDIR=/certs
+    volumes:
+      - jenkins-certs:/certs
+
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - docker
+    networks:
+      - jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - DOCKER_HOST=tcp://docker:2376
+      - DOCKER_TLS_VERIFY=1
+      - DOCKER_CERT_PATH=/certs/client
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - jenkins-certs:/certs:ro

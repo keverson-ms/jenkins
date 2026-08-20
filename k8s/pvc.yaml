@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jenkins-home
+  namespace: jenkins
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  # Ajuste para a storageClass do seu cluster (ex: "standard", "gp2", "local-path").
+  # Removido aqui para usar a storageClass default do cluster.
